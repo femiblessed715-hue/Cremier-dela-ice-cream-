@@ -1397,6 +1397,64 @@ textarea[aria-invalid="true"] {
   color: var(--navy-900);
 }
 
+/* No-JavaScript form protection: the notice stays visible and the fieldset
+   stays disabled until script.js has attached every form handler. */
+.form-js-notice {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fff6e8;
+  border: 1px solid #f0c78f;
+  color: var(--navy-900);
+}
+
+.form-js-notice .form-note {
+  color: var(--navy-900);
+}
+
+.form-js-notice-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.contact-form .form-js-notice-links .btn,
+.form-card .form-js-notice-links .btn {
+  flex: 1 1 auto;
+  width: auto;
+  padding: 10px 14px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.form-fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.form-fieldset-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.form-fieldset:disabled input,
+.form-fieldset:disabled select,
+.form-fieldset:disabled textarea,
+.form-fieldset:disabled button {
+  cursor: not-allowed;
+}
+
 /* ==========================================================================
    12. FOOTER + FLOATING WHATSAPP
    ========================================================================== */
