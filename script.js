@@ -47,7 +47,6 @@
     office: ['abuja-head-office', 'enugu-regional-office'],
     enquiry_type: ['contact_form', 'wholesale_form'],
     invalid_fields: /^[A-Za-z_]+(,[A-Za-z_]+)*$/,
-    page_path: /^\/[A-Za-z0-9._\/-]*$/,
     page_path: /^\/[A-Za-z0-9._\/-]*$/
   };
 
