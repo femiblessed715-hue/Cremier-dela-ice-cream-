@@ -25,6 +25,15 @@
   <meta name="twitter:image:alt" content="KOFEBD Global Resources office building">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%230b2a52'/%3E%3Ctext%20x='32'%20y='42'%20font-family='Arial,sans-serif'%20font-size='28'%20font-weight='700'%20text-anchor='middle'%20fill='%23f28c28'%3EKG%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
+  <link
+    rel="preload"
+    as="image"
+    type="image/avif"
+    href="images/responsive/office-960.avif"
+    imagesrcset="images/responsive/office-480.avif 480w, images/responsive/office-960.avif 960w, images/responsive/office-1280.avif 1280w"
+    imagesizes="100vw"
+    fetchpriority="high"
+  >
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -211,6 +220,29 @@
 
     <!-- HERO -->
     <section id="home" class="hero">
+      <div class="hero-media">
+        <picture>
+          <source
+            type="image/avif"
+            srcset="images/responsive/office-480.avif 480w, images/responsive/office-960.avif 960w, images/responsive/office-1280.avif 1280w"
+            sizes="100vw"
+          >
+          <source
+            type="image/webp"
+            srcset="images/responsive/office-480.webp 480w, images/responsive/office-960.webp 960w, images/responsive/office-1280.webp 1280w"
+            sizes="100vw"
+          >
+          <img
+            src="images/responsive/office-960.jpg"
+            srcset="images/responsive/office-480.jpg 480w, images/responsive/office-960.jpg 960w, images/responsive/office-1280.jpg 1280w"
+            sizes="100vw"
+            width="1477" height="1536"
+            alt="KOFEBD Global Resources office building"
+            fetchpriority="high"
+            decoding="async"
+          >
+        </picture>
+      </div>
       <div class="hero-overlay"></div>
 
       <div class="container hero-content">
