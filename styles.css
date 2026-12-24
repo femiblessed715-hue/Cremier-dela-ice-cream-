@@ -381,15 +381,38 @@ section[id] {
   padding: clamp(78px, 10vw, 128px) 0;
   color: #fff;
   overflow: hidden;
-  background:
-    linear-gradient(
-      96deg,
-      rgba(7, 21, 39, 0.96) 0%,
-      rgba(9, 28, 55, 0.88) 42%,
-      rgba(9, 28, 55, 0.55) 78%,
-      rgba(9, 28, 55, 0.4) 100%
-    ),
-    url("images/office.jpg") center / cover no-repeat;
+  background: #0b2a52;
+}
+
+/* Hero photograph is delivered as a responsive <picture> (AVIF/WebP/JPEG)
+   with fetchpriority="high"; the gradient overlay sits above it. */
+.hero-media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    96deg,
+    rgba(7, 21, 39, 0.96) 0%,
+    rgba(9, 28, 55, 0.88) 42%,
+    rgba(9, 28, 55, 0.55) 78%,
+    rgba(9, 28, 55, 0.4) 100%
+  );
 }
 
 .hero-overlay {
@@ -398,7 +421,7 @@ section[id] {
 
 .hero-content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .hero .eyebrow {
@@ -2679,6 +2702,44 @@ footer a:focus-visible {
 
 .page-cta-band .action-row {
   justify-content: center;
+}
+
+/* Standardised call / email alternatives shown alongside the primary
+   WhatsApp or enquiry action on product, machine and training pages. */
+.enquiry-alts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.enquiry-alts a {
+  color: var(--navy-900);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.enquiry-alts a:hover {
+  color: var(--accent-dark);
+}
+
+.page-cta-band .enquiry-alts {
+  justify-content: center;
+  color: #c6d4e8;
+}
+
+.page-cta-band .enquiry-alts a {
+  color: #fff;
+}
+
+.page-cta-band .enquiry-alts a:hover {
+  color: var(--accent-soft);
 }
 
 .prose .inline-link {

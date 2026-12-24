@@ -9,6 +9,55 @@
   var WHATSAPP_NUMBER = '2347039493653';
 
   /* ---------------------------------------------------------------------
+   * 0. Analytics foundation (Google Analytics 4) — DISABLED BY DEFAULT
+   *
+   * GA4 stays completely off until a real measurement ID is placed in
+   * GA4_MEASUREMENT_ID below (format G-XXXXXXXXXX). While it is empty, or
+   * does not match the expected pattern, no Google script is loaded and no
+   * request is sent to Google. Events describe interaction intent only and
+   * never include names, phone numbers, messages or other form values.
+   * NOTE: enabling GA4 also requires an owner-approved privacy notice
+   * (Stage 5C).
+   * ------------------------------------------------------------------- */
+  var GA4_MEASUREMENT_ID = '';
+  var GA4_ID_PATTERN = /^G-[A-Z0-9]{4,16}$/;
+  var analyticsEnabled = false;
+
+  function initAnalytics() {
+    if (!GA4_MEASUREMENT_ID || !GA4_ID_PATTERN.test(GA4_MEASUREMENT_ID)) return;
+    try {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag('js', new Date());
+      window.gtag('config', GA4_MEASUREMENT_ID);
+      var gtagScript = document.createElement('script');
+      gtagScript.async = true;
+      gtagScript.src =
+        'https://www.googletagmanager.com/gtag/js?id=' +
+        encodeURIComponent(GA4_MEASUREMENT_ID);
+      document.head.appendChild(gtagScript);
+      analyticsEnabled = true;
+    } catch (err) {
+      analyticsEnabled = false;
+    }
+  }
+
+  function trackEvent(name, params) {
+    if (!analyticsEnabled || !name || typeof window.gtag !== 'function') return;
+    window.gtag('event', name, params || {});
+  }
+
+  function ctaPosition(link) {
+    return link && link.closest && link.closest('.page-cta-band')
+      ? 'cta_band'
+      : 'in_page';
+  }
+
+  initAnalytics();
+
+  /* ---------------------------------------------------------------------
    * 1. Mobile navigation
    * ------------------------------------------------------------------- */
   var menu = document.querySelector('.menu-toggle');
@@ -154,6 +203,23 @@
       { key: 'message', el: document.getElementById('message'), error: document.getElementById('message-error') }
     ];
 
+    /* Allow-listed preselection from links such as contact.html?interest=...
+       Only values that already exist as an <option> are accepted, so nothing
+       typed by a visitor can be injected into the form. */
+    if ('URLSearchParams' in window) {
+      var enquiryQuery = new URLSearchParams(window.location.search);
+      var requestedInterest = enquiryQuery.get('interest');
+      var interestField = document.getElementById('interest');
+      if (requestedInterest && interestField) {
+        for (var o = 0; o < interestField.options.length; o++) {
+          if (interestField.options[o].value === requestedInterest) {
+            interestField.value = requestedInterest;
+            break;
+          }
+        }
+      }
+    }
+
     function findField(key) {
       for (var i = 0; i < fields.length; i++) {
         if (fields[i].key === key) return fields[i];
@@ -258,6 +324,10 @@
       var invalid = validate();
 
       if (invalid.length) {
+        trackEvent('enquiry_validation_failed', {
+          enquiry_type: 'contact_form',
+          invalid_fields: invalid.join(',')
+        });
         if (status) {
           status.textContent = 'Please correct the highlighted field(s) and try again.';
           status.hidden = false;
@@ -268,6 +338,11 @@
       }
 
       var url = buildWhatsAppUrl();
+
+      trackEvent('whatsapp_intent_prepared', {
+        enquiry_type: 'contact_form',
+        interest: document.getElementById('interest').value
+      });
 
       if (fallback) {
         fallback.href = url;
@@ -453,6 +528,10 @@
       var invalid = validateWholesale();
 
       if (invalid.length) {
+        trackEvent('enquiry_validation_failed', {
+          enquiry_type: 'wholesale_form',
+          invalid_fields: invalid.join(',')
+        });
         if (wholesaleStatus) {
           wholesaleStatus.textContent = 'Please correct the highlighted field(s) and try again.';
           wholesaleStatus.hidden = false;
@@ -463,6 +542,12 @@
       }
 
       var url = buildWholesaleWhatsAppUrl();
+
+      var wholesaleProduct = document.getElementById('product');
+      trackEvent('whatsapp_intent_prepared', {
+        enquiry_type: 'wholesale_form',
+        product: wholesaleProduct ? wholesaleProduct.value : ''
+      });
 
       if (wholesaleFallback) {
         wholesaleFallback.href = url;
@@ -490,4 +575,38 @@
       }
     });
   }
+
+  /* ---------------------------------------------------------------------
+   * 6. Enquiry call-to-action click intent (analytics only, no PII)
+   * One delegated listener covers every WhatsApp, call, email and
+   * preselected enquiry link on every page. Nothing fires unless GA4 has
+   * been enabled with a valid measurement ID.
+   * ------------------------------------------------------------------- */
+  document.addEventListener('click', function (event) {
+    if (!analyticsEnabled) return;
+    var link =
+      event.target && event.target.closest ? event.target.closest('a[href]') : null;
+    if (!link) return;
+
+    var href = link.getAttribute('href') || '';
+    var ctaType = '';
+
+    if (/^https:\/\/wa\.me\//i.test(href)) {
+      ctaType = 'whatsapp';
+    } else if (/^tel:/i.test(href)) {
+      ctaType = 'phone';
+    } else if (/^mailto:/i.test(href)) {
+      ctaType = 'email';
+    } else if (/[?&](product|interest)=/.test(href)) {
+      ctaType = 'enquiry_form';
+    }
+
+    if (!ctaType) return;
+
+    trackEvent('enquiry_cta_click', {
+      cta_type: ctaType,
+      cta_position: ctaPosition(link),
+      page_path: window.location.pathname
+    });
+  });
 })();
