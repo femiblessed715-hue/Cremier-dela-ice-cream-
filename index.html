@@ -11,6 +11,16 @@
 
 <body>
 
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>Head Office: No. 23 Sabon Geri, Abuja &nbsp;•&nbsp; Regional Office: 400 Agbani Road, Enugu</span>
+      <div class="topbar-group">
+        <a href="tel:+2347039493653">0703 949 3653</a>
+        <a href="mailto:kofebdglobalresource@gmail.com">kofebdglobalresource@gmail.com</a>
+      </div>
+    </div>
+  </div>
+
   <header class="site-header">
     <nav class="nav container">
       <a class="brand" href="#home" aria-label="Kofebd Global Resources home">
@@ -36,6 +46,10 @@
         <a href="#services">Services</a>
         <a href="#machines">Machines</a>
         <a href="#gallery">Gallery</a>
+        <a class="nav-wa" href="https://wa.me/2347039493653" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          WhatsApp
+        </a>
         <a class="nav-cta" href="#contact">Contact</a>
       </div>
     </nav>
@@ -61,8 +75,9 @@
         </p>
 
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#products">Explore Products</a>
-          <a class="btn btn-light" href="#contact">Talk to Us</a>
+          <a class="btn btn-primary" href="https://wa.me/2347039493653" target="_blank" rel="noopener">Chat on WhatsApp</a>
+          <a class="btn btn-light" href="#products">Explore Products</a>
+          <a class="btn btn-ghost" href="#contact">Talk to Us</a>
         </div>
 
         <div class="hero-badges">
@@ -199,31 +214,34 @@
 
         <div class="product-grid">
 
-          <article class="product-card vanilla">
-            <div class="flavour-orb">🍦</div>
+          <article class="product-card vanilla" data-letter="V">
+            <div class="flavour-orb" aria-hidden="true">🍦</div>
+            <p class="product-tag">Early Bell Ice Cream</p>
             <h3>Vanilla</h3>
-            <p>
+            <p class="product-copy">
               Creamy, smooth and familiar — a versatile favourite.
             </p>
-            <a href="#contact">Enquire →</a>
+            <a class="product-link" href="#contact">Enquire about Vanilla</a>
           </article>
 
-          <article class="product-card strawberry">
-            <div class="flavour-orb">🍓</div>
+          <article class="product-card strawberry" data-letter="S">
+            <div class="flavour-orb" aria-hidden="true">🍓</div>
+            <p class="product-tag">Early Bell Ice Cream</p>
             <h3>Strawberry</h3>
-            <p>
+            <p class="product-copy">
               A bright fruity option for customers of all ages.
             </p>
-            <a href="#contact">Enquire →</a>
+            <a class="product-link" href="#contact">Enquire about Strawberry</a>
           </article>
 
-          <article class="product-card banana">
-            <div class="flavour-orb">🍌</div>
+          <article class="product-card banana" data-letter="B">
+            <div class="flavour-orb" aria-hidden="true">🍌</div>
+            <p class="product-tag">Early Bell Ice Cream</p>
             <h3>Banana</h3>
-            <p>
+            <p class="product-copy">
               A rich, enjoyable flavour for everyday serving.
             </p>
-            <a href="#contact">Enquire →</a>
+            <a class="product-link" href="#contact">Enquire about Banana</a>
           </article>
 
         </div>
@@ -301,9 +319,14 @@
             and product costing so customers can operate with confidence.
           </p>
 
-          <a class="btn btn-primary" href="#contact">
-            Request Training
-          </a>
+          <div class="training-actions">
+            <a class="btn btn-primary" href="#contact">
+              Request Training
+            </a>
+            <a class="btn btn-ghost" href="https://wa.me/2347039493653" target="_blank" rel="noopener">
+              Ask on WhatsApp
+            </a>
+          </div>
         </div>
 
         <img
@@ -353,6 +376,8 @@
               creamy ice cream in shops, restaurants and small businesses.
             </p>
 
+            <a class="machine-cta" href="#contact">Enquire about this machine</a>
+
           </div>
 
 
@@ -374,6 +399,8 @@
               A batch ice cream machine designed for producing quality
               ice cream efficiently for growing businesses.
             </p>
+
+            <a class="machine-cta" href="#contact">Enquire about this machine</a>
 
           </div>
 
@@ -397,6 +424,8 @@
               serving multiple ice cream flavours.
             </p>
 
+            <a class="machine-cta" href="#contact">Enquire about this machine</a>
+
           </div>
 
 
@@ -419,6 +448,8 @@
               business operations.
             </p>
 
+            <a class="machine-cta" href="#contact">Enquire about this machine</a>
+
           </div>
 
 
@@ -440,6 +471,8 @@
               A commercial ice cream machine designed for reliable
               serving and business use.
             </p>
+
+            <a class="machine-cta" href="#contact">Enquire about this machine</a>
 
           </div>
 
@@ -541,21 +574,27 @@
             <img
               src="images/reception.jpg"
               alt="Kofebd reception area"
+              loading="lazy"
             >
+            <figcaption>Reception</figcaption>
           </figure>
 
           <figure>
             <img
               src="images/office.jpg"
               alt="Kofebd Global Resources office"
+              loading="lazy"
             >
+            <figcaption>Our office</figcaption>
           </figure>
 
           <figure>
             <img
               src="images/training.jpg"
               alt="Kofebd training session"
+              loading="lazy"
             >
+            <figcaption>Training session</figcaption>
           </figure>
 
         </div>
@@ -795,21 +834,82 @@
   <!-- FOOTER -->
   <footer>
 
-    <div class="container footer-inner">
+    <div class="container footer-grid">
 
-      <div>
-        <strong>KOFEBD GLOBAL RESOURCES</strong>
-        <span>Early Bell Ice Cream • Nigeria</span>
+      <div class="footer-about">
+        <a class="brand footer-brand" href="#home" aria-label="Kofebd Global Resources home">
+          <span class="brand-mark">KG</span>
+          <span>
+            <strong>KOFEBD</strong>
+            <small>GLOBAL RESOURCES</small>
+          </span>
+        </a>
+        <p>
+          Manufacturer of Early Bell Ice Cream and distributor of Creamier Dela
+          ice cream powder in Nigeria. Incorporated 11 February 2022.
+        </p>
       </div>
 
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About KOFEBD</a></li>
+          <li><a href="#products">Products</a></li>
+          <li><a href="#services">Services</a></li>
+          <li><a href="#machines">Machines</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#contact">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <div class="footer-contact">
+          <a href="tel:+2347039493653">0703 949 3653</a>
+          <a href="mailto:kofebdglobalresource@gmail.com">kofebdglobalresource@gmail.com</a>
+          <a href="https://wa.me/2347039493653" target="_blank" rel="noopener">WhatsApp enquiries</a>
+          <a href="https://www.kofebd.com" target="_blank" rel="noopener">www.kofebd.com</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Our Offices</h4>
+        <div class="footer-office">
+          <div>
+            <strong>Head Office</strong>
+            <span>No. 23 Sabon Geri, Abuja, Nigeria</span>
+          </div>
+          <div>
+            <strong>Regional Office</strong>
+            <span>400 Agbani Road, Enugu, Nigeria</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="container footer-bottom">
       <p>
         © <span id="year"></span>
         KOFEBD Global Resources. All rights reserved.
       </p>
-
+      <p>
+        <a href="#home">Back to top ↑</a>
+      </p>
     </div>
 
   </footer>
+
+  <a
+    class="whatsapp-float"
+    href="https://wa.me/2347039493653"
+    target="_blank"
+    rel="noopener"
+    aria-label="Chat with KOFEBD on WhatsApp"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  </a>
 
   <script src="script.js" defer></script>
 
