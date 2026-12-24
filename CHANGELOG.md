@@ -340,6 +340,27 @@ Owner-authorised Stage 5D-B completed. No deployment, GA4, privacy, DNS, hosting
 
 **Limitations:** No production Lighthouse/CrUX field data was collected because the site was not deployed. Image binaries, formats and bytes are unchanged by design; the optimisation is limited to loading priority, eager/lazy placement and preserved dimensions.
 
+### Stage 5D-C — Technical SEO and metadata polish
+
+Stage 5D-C completed. No deployment, GA4 activation, privacy/legal, form-protection, content, business or dependency changes.
+
+**Rollback point:** tag `stage-5d-c-baseline` at commit `20f662dece963e62735a2231a140b4a3cdcd35ef`. To roll back Stage 5D-C only, revert the Stage 5D-C commit(s) or restore the modified HTML documents and `sitemap.xml` from that commit.
+
+**Modified:** all 17 HTML documents (`404.html`, `about.html`, `contact.html`, `faq.html`, `gallery.html`, `guides/index.html`, `index.html`, `machines/batch-machines.html`, `machines/ice-cream-machines.html`, `machines/soft-serve-machines.html`, `products/creamier-dela-ice-cream-powder.html`, `products/early-bell-banana.html`, `products/early-bell-ice-cream.html`, `products/early-bell-strawberry.html`, `products/early-bell-vanilla.html`, `training.html`, `wholesale.html`), `sitemap.xml`, `CHANGELOG.md`. No CSS, JavaScript, image, `robots.txt`, privacy/legal or other asset changes.
+
+**Changes:**
+
+- Added `<meta name="theme-color" content="#0a1c37">` to all 17 HTML documents, matching the site's primary brand navy.
+- Set `guides/index.html` to `<meta name="robots" content="noindex, follow">`, shortened its meta description to 156 characters and aligned its Open Graph and Twitter title/description with the page metadata. The Resources hub remains accessible at HTTP 200 and keeps its canonical URL.
+- Removed `https://www.kofebd.com/guides/` from `sitemap.xml`; the sitemap now contains exactly the 15 canonical business pages. `robots.txt` remains `Allow: /` with the sitemap reference.
+- Corrected three breadcrumb parent links to resolve to the homepage sections: `training.html` Services (`../#services`), `products/early-bell-ice-cream.html` Products (`../#products`), and `machines/ice-cream-machines.html` Machines (`../#machines`). Breadcrumb structured data and visible breadcrumbs now match.
+- Preserved canonical URLs, unique titles and descriptions, Open Graph image dimensions/type/alt (office image 1477×1536; other business images 689×1536), `summary` Twitter cards, Organization/LocalBusiness, WebSite, page, BreadcrumbList and FAQPage JSON-LD (10 questions/answers), homepage `aria-current="page"` on Home (`#home`), verified business information, and the GA4-disabled state.
+- No new location pages, prices, certifications, reviews, specifications, delivery promises or dependencies were introduced.
+
+**Tests:** `run_tests` passed (`STATIC_OK`/`BROWSER_OK`): static validation of all 17 HTML documents and 1,064 local links/assets; 15 sitemap URLs; 16 JSON-LD pages; unique titles/descriptions/canonicals; Open Graph, Twitter, theme-colour, robots and canonical consistency; breadcrumb schema versus visible breadcrumbs; FAQ schema versus visible questions; homepage `aria-current`; GA4 disabled. Chromium (Playwright) at desktop 1280×900 and mobile 390×844 passed all 17 routes with zero console/page/network errors, zero analytics requests or scripts, zero POST requests, no browser storage keys and no horizontal overflow; layout image loading, mobile navigation toggle and corrected breadcrumb URL resolution were checked. All Stage 5C form-protection groups passed (JS off, `script.js` blocked, `script.js` initialisation throw, and JS on across homepage, contact and wholesale enquiries) with effectively disabled fields and visible notice when JS is unavailable, and no POST/popup/storage/analytics activity. The first browser harness run failed only because its assertion read each child control's own `disabled` property instead of the effective `:disabled` state inside a disabled fieldset; the corrected assertion passed all scenarios.
+
+**Limitations:** Local static and Chromium verification only; no deployment was performed, so live hosting behavior, Search Console state and production Lighthouse/CrUX field data were not measured. Lab results do not promise search rankings or traffic.
+
 ### Next stages
 
 - Stage 5C — performance, accessibility and quality assurance implementation (awaits approval)
