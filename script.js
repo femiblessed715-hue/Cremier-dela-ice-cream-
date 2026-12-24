@@ -534,8 +534,7 @@
       var url = buildWhatsAppUrl();
 
       trackEvent('whatsapp_intent_prepared', {
-        enquiry_type: 'contact_form',
-        interest: document.getElementById('interest').value
+        enquiry_type: 'contact_form'
       });
 
       if (fallback) {
@@ -737,10 +736,8 @@
 
       var url = buildWholesaleWhatsAppUrl();
 
-      var wholesaleProduct = document.getElementById('product');
       trackEvent('whatsapp_intent_prepared', {
-        enquiry_type: 'wholesale_form',
-        product: wholesaleProduct ? wholesaleProduct.value : ''
+        enquiry_type: 'wholesale_form'
       });
 
       if (wholesaleFallback) {
