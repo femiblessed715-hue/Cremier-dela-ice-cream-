@@ -228,19 +228,16 @@ Owner decisions applied: Decision 1 approved Stage 5A; Decision 2 held all new r
 
 Owner approval applied: Stage 5B only. Stage 5A preserved; GA4 remains disabled; no deployment; no international landing pages; no DNS or Search Console verification changes; no invented specifications, ingredients, prices, certifications, delivery promises or testimonials.
 
-**Created (4 files):**
+**Created on appjet (1 public file):**
 
 - `guides/index.html` — public Resources hub, indexable and included in `sitemap.xml`. It lists the three guides as "Editorial review in progress" without linking to draft URLs, and links to existing wholesale, product, machine, training, FAQ and contact pages.
-- `guides/ice-cream-powder-wholesale-buying-guide.html` — draft guide, `noindex, nofollow`, unlinked from public pages and excluded from the sitemap.
-- `guides/how-to-start-an-ice-cream-business-in-nigeria.html` — draft guide, `noindex, nofollow`, unlinked and excluded from the sitemap.
-- `guides/soft-serve-or-batch-ice-cream-machine.html` — draft guide, `noindex, nofollow`, unlinked and excluded from the sitemap.
 
 **Modified:** `index.html`, `about.html`, `contact.html`, `faq.html`, `gallery.html`, `wholesale.html`, `training.html`, `404.html`, the five `products/*.html` pages, the three `machines/*.html` pages, `styles.css`, `script.js`, `sitemap.xml`, `CHANGELOG.md`.
 
 **Changes:**
 
 - **Resources hub.** Added a public hub at `guides/index.html` using the existing header, footer, WhatsApp action and design system. The hub introduces the three guides in editorial review without publishing or linking them, and provides links to existing product, machine, training, FAQ, wholesale and contact pages.
-- **Three unpublished guide drafts.** Each draft carries a visible "Editorial draft — not published" banner, `noindex, nofollow`, no canonical URL, no structured data, no sitemap entry and no inbound link from any public page. Drafts avoid unverified product, machine, price, training or delivery claims and clearly distinguish general educational guidance from confirmed business information.
+- **Three unpublished guide drafts kept outside deployment.** The full draft source was removed from the deployable `appjet` branch and preserved on the separate non-deployed review branch `stage-5b-draft-guides-review` at commit `64cd084840a687d196a7ff11a8b2a15b62e9fb2e`. Drafts remain absent from the sitemap and are not linked from any public page.
 - **Strengthened verified offices.** The contact page office section explains the Nigeria operating base and both verified offices, and every page footer now gives the full verified office addresses with Google Maps directions links. Office cards retain only verified names and addresses.
 - **Google Maps directions links.** Added keyless `https://www.google.com/maps/dir/?api=1&destination=...` links for No. 23 Sabon Geri, Abuja, Nigeria and 400 Agbani Road, Enugu, Nigeria, with `target="_blank"`, `rel="noopener noreferrer"` and explicit accessible labels. No interactive iframe or API key was added.
 - **NAP standardisation.** Business name is standardised to "KOFEBD Global Resources" (including brand `aria-label` values), visible phone display is standardised to "0703 949 3653" (existing `tel:+2347039493653` links preserved), address is standardised to "No. 23 Sabon Geri, Abuja, Nigeria" and "400 Agbani Road, Enugu, Nigeria", and JSON-LD street address uses "No. 23 Sabon Geri". Footer explore lists include the Resources hub.
@@ -248,6 +245,20 @@ Owner approval applied: Stage 5B only. Stage 5A preserved; GA4 remains disabled;
 - **Sitemap.** Added `https://www.kofebd.com/guides/` only. Draft guides are excluded.
 
 **Tests:** static HTML/tag-balance/local-asset/JSON-LD/heading checks on all 20 HTML documents; NAP variant audit; draft isolation checks; HTTP route and asset checks; managed-browser checks on the Resources hub, contact directions links and a draft guide; desktop and mobile layout checks. See Stage 5B report for results and limitations.
+
+#### Stage 5B correction — Draft guides removed from deployable branch
+
+Owner correction applied. No deployment, GA4 activation, guide publication, DNS/Search Console change or Stage 5C work.
+
+**Rollback point:** tag `stage-5b-accepted` at commit `64cd084840a687d196a7ff11a8b2a15b62e9fb2e`.
+
+**Removed from appjet:** `guides/how-to-start-an-ice-cream-business-in-nigeria.html`, `guides/ice-cream-powder-wholesale-buying-guide.html`, `guides/soft-serve-or-batch-ice-cream-machine.html`.
+
+**Modified:** `guides/index.html`, `CHANGELOG.md`.
+
+**Review artifact:** complete draft HTML source preserved on the separate non-deployed branch `stage-5b-draft-guides-review` at commit `64cd084840a687d196a7ff11a8b2a15b62e9fb2e`. The review branch is not the deployable `appjet` branch.
+
+**Changes:** removed the three draft HTML pages from the deployable branch so they cannot be served as public URLs; kept the Resources hub public and clearly stated that the guides are undergoing editorial review and the draft pages are kept outside the website; preserved all other Stage 5B files and behaviour.
 
 ### Next stages
 
