@@ -136,7 +136,14 @@
   }
 
   function initAnalytics() {
-    if (!analyticsConfigured() || readConsent() !== 'granted') return;
+    if (!analyticsConfigured()) return;
+    var consent = readConsent();
+    if (consent !== 'granted') {
+      if (consent === 'denied') {
+        window['ga-disable-' + GA4_MEASUREMENT_ID] = true;
+      }
+      return;
+    }
     if (analyticsEnabled) return;
     try {
       window.dataLayer = window.dataLayer || [];
