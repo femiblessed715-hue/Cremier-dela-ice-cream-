@@ -20,9 +20,15 @@
         </span>
       </a>
 
-      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+      >☰</button>
 
-      <div class="nav-links">
+      <div class="nav-links" id="primaryNav">
         <a href="#home">Home</a>
         <a href="#about">About</a>
         <a href="#products">Products</a>
@@ -59,7 +65,7 @@
         </div>
 
         <div class="hero-badges">
-          <span>✓ Free delivery to your state</span>
+          <span>✓ Free delivery to customers' states within Nigeria</span>
           <span>✓ Machine operation training</span>
           <span>✓ Product costing support</span>
         </div>
@@ -325,7 +331,7 @@
         </div>
 
 
-        <div class="machine-slider">
+        <div class="machine-slider" id="machineSlider" role="group" aria-roledescription="carousel" aria-label="Ice cream machines">
 
           <!-- MACHINE 1 -->
           <div class="machine-slide active">
@@ -443,7 +449,8 @@
             <button
               class="machine-btn"
               type="button"
-              onclick="changeMachine(-1)"
+              data-machine-prev
+              aria-label="Previous machine"
             >
               ← Previous
             </button>
@@ -451,6 +458,7 @@
             <span
               class="machine-counter"
               id="machineCounter"
+              aria-live="polite"
             >
               1 / 5
             </span>
@@ -458,7 +466,8 @@
             <button
               class="machine-btn"
               type="button"
-              onclick="changeMachine(1)"
+              data-machine-next
+              aria-label="Next machine"
             >
               Next →
             </button>
@@ -469,30 +478,41 @@
           <!-- DOTS -->
           <div class="machine-dots">
 
-            <span
+            <button
               class="machine-dot active"
-              onclick="showMachine(0)"
-            ></span>
+              type="button"
+              data-machine-dot="0"
+              aria-label="Show machine 1 of 5"
+              aria-current="true"
+            ></button>
 
-            <span
+            <button
               class="machine-dot"
-              onclick="showMachine(1)"
-            ></span>
+              type="button"
+              data-machine-dot="1"
+              aria-label="Show machine 2 of 5"
+            ></button>
 
-            <span
+            <button
               class="machine-dot"
-              onclick="showMachine(2)"
-            ></span>
+              type="button"
+              data-machine-dot="2"
+              aria-label="Show machine 3 of 5"
+            ></button>
 
-            <span
+            <button
               class="machine-dot"
-              onclick="showMachine(3)"
-            ></span>
+              type="button"
+              data-machine-dot="3"
+              aria-label="Show machine 4 of 5"
+            ></button>
 
-            <span
+            <button
               class="machine-dot"
-              onclick="showMachine(4)"
-            ></span>
+              type="button"
+              data-machine-dot="4"
+              aria-label="Show machine 5 of 5"
+            ></button>
 
           </div>
 
@@ -620,11 +640,11 @@
             </a>
 
             <a
-              href="https://www.kofebdglobalresources.com"
+              href="https://www.kofebd.com"
               target="_blank"
               rel="noopener"
             >
-              🌐 www.kofebdglobalresources.com
+              🌐 www.kofebd.com
             </a>
 
           </div>
@@ -634,24 +654,45 @@
 
         <form
           class="contact-form"
-          onsubmit="sendMessage(event)"
+          id="enquiryForm"
+          method="post"
+          action="#contact"
+          novalidate
+          data-enquiry-form
         >
 
-          <input
-            id="name"
-            type="text"
-            placeholder="Your name"
-            required
-          >
+          <div class="field">
+            <label for="name">Your name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              placeholder="Your name"
+              autocomplete="name"
+              required
+              aria-describedby="name-error"
+            >
+            <p class="field-error" id="name-error" hidden></p>
+          </div>
 
-          <input
-            id="phone"
-            type="tel"
-            placeholder="Phone number"
-            required
-          >
+          <div class="field">
+            <label for="phone">Phone number</label>
+            <input
+              id="phone"
+              name="phone"
+              type="tel"
+              placeholder="e.g. 0703 949 3653"
+              autocomplete="tel"
+              inputmode="tel"
+              required
+              aria-describedby="phone-error"
+            >
+            <p class="field-error" id="phone-error" hidden></p>
+          </div>
 
-          <select id="interest" required>
+          <div class="field">
+          <label for="interest">Your interest</label>
+          <select id="interest" name="interest" required aria-describedby="interest-error">
 
             <option value="">
               What are you interested in?
@@ -686,15 +727,21 @@
             </option>
 
           </select>
+            <p class="field-error" id="interest-error" hidden></p>
+          </div>
 
-
-          <textarea
-            id="message"
-            rows="5"
-            placeholder="Tell us what you need..."
-            required
-          ></textarea>
-
+          <div class="field">
+            <label for="message">Your message</label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              placeholder="Tell us what you need..."
+              required
+              aria-describedby="message-error"
+            ></textarea>
+            <p class="field-error" id="message-error" hidden></p>
+          </div>
 
           <button
             class="btn btn-primary"
@@ -705,7 +752,35 @@
 
           <p class="form-note">
             The button opens WhatsApp with your enquiry ready to send.
+            Nothing is sent until you press send inside WhatsApp.
           </p>
+
+          <p
+            class="form-status"
+            id="enquiryStatus"
+            role="status"
+            aria-live="polite"
+            hidden
+          ></p>
+
+          <a
+            class="btn btn-light form-fallback"
+            id="whatsappFallback"
+            href="https://wa.me/2347039493653"
+            target="_blank"
+            rel="noopener"
+            hidden
+          >
+            Open WhatsApp with this enquiry
+          </a>
+
+          <noscript>
+            <p class="form-note">
+              JavaScript is disabled in your browser. Please send your enquiry
+              through WhatsApp or call 0703 949 3653, or email
+              kofebdglobalresource@gmail.com.
+            </p>
+          </noscript>
 
         </form>
 
@@ -728,4 +803,14 @@
 
       <p>
         © <span id="year"></span>
-        Kofebd
+        KOFEBD Global Resources. All rights reserved.
+      </p>
+
+    </div>
+
+  </footer>
+
+  <script src="script.js" defer></script>
+
+</body>
+</html>
