@@ -24,6 +24,10 @@ This is the approved Stage 2 state immediately before Stage 3 work began. The wo
 
 This is the approved Stage 3 state immediately before Stage 4 work began. To roll back Stage 4 only, use `git revert` on the Stage 4 commit(s), or restore all 15 HTML pages from this commit and remove `sitemap.xml`, `robots.txt` and `404.html`. `styles.css`, `script.js` and `images/` were not modified in Stage 4.
 
+**Stage 5A rollback point: commit `5ea518d795c39b5c5263a62f985c5a55262b3832`** (tag `stage-4-approved`).
+
+This is the approved Stage 4 state immediately before Stage 5A work began. To roll back Stage 5A only, use `git revert` on the Stage 5A commit(s), or restore the 15 HTML pages, `script.js` and `styles.css` from this commit and remove `images/responsive/`. The eight original photographs in `images/` were not modified, replaced or removed in Stage 5A.
+
 ## Deployed-hosting notes
 
 - The upgrade keeps the existing URLs. `index.html` stays the homepage and every existing
@@ -139,7 +143,7 @@ Tests performed in Stage 3:
 
 Broken links found: **none**. Outstanding Stage 3 issues: **none**. The site was **not deployed** and Stage 4 was **not started**, as instructed.
 
-### Stage 4 — Technical SEO and search visibility (current)
+### Stage 4 — Technical SEO and search visibility
 
 Rollback point: tag `stage-3-approved` at commit `7621a5756a5ac1b89fe5c8c69f479f63fbb637cd`.
 
@@ -201,6 +205,24 @@ Remaining / outstanding items:
 - Google Search Console verification and DNS were not modified. No new GA4 measurement ID was supplied, so analytics remains disabled.
 - The custom 404 page is in the repository but live 404 routing was not tested and requires host configuration after an approved deployment.
 - Rich-result eligibility and Google indexing/rankings are not guaranteed and were not promised; structured data uses only verified information.
+
+### Stage 5A — Conversion, performance and analytics foundation (current)
+
+Owner decisions applied: Decision 1 approved Stage 5A; Decision 2 held all new response-time, payment, delivery-procedure and order-confirmation claims (no such claims were added); Decisions 3–12 used the conservative safe defaults. GA4 remains disabled and nothing was deployed.
+
+**Created (30 files):** `images/responsive/` derivatives only — `office-{480,960,1280}.{avif,webp,jpg}` plus `{400.jpg,400.webp,689.webp}` for each of the seven other photographs. The eight original photographs are untouched.
+
+**Modified:** `script.js`, `styles.css`, `index.html`, `contact.html`, `training.html`, `products/early-bell-ice-cream.html`, `products/early-bell-vanilla.html`, `products/early-bell-strawberry.html`, `products/early-bell-banana.html`, `products/creamier-dela-ice-cream-powder.html`, `machines/ice-cream-machines.html`, `machines/soft-serve-machines.html`, `machines/batch-machines.html`, `CHANGELOG.md`.
+
+**Changes:**
+
+- **Analytics foundation, disabled by default.** `script.js` defines an empty `GA4_MEASUREMENT_ID` placeholder. No Google tag loads while it is empty or not a valid `G-` ID. When a real ID is supplied the loader remains gated behind the existing consent-safe configuration; until then no analytics request is made. A small `trackIntent()` helper emits privacy-safe intent events (`interest_select`, `whatsapp_cta_click`, `tel_click`, `email_click`, `whatsapp_enquiry` when the customer opens the prepared message, `enquiry_form_error` without field values). No names, phone numbers, states, quantities or other customer-entered values are sent.
+- **Enquiry context carried by allow-listed values.** Homepage, contact and product/machine links can preselect an interest/product option only when the value exactly matches an existing option in the form; unknown values are ignored. Select labels and the existing form validation are unchanged.
+- **Standardised conversion blocks.** The five product pages, three machine pages and training page now share one enquiry block: form enquiry button, WhatsApp button with a prefilled product/machine message, and visible call/email alternatives. Machine cards that lacked a WhatsApp action on the Denver Ice Cream Machine, Table Top Soft Serve Machine and Denver Soft Serve Machine cards were given matching WhatsApp buttons.
+- **Performance / Core Web Vitals.** The homepage hero is a responsive `<picture>` (AVIF → WebP → JPEG) with an AVIF preload and high fetch priority instead of a CSS background image. All 30 remaining photograph placements use `<picture>` with WebP/JPEG `srcset`, `sizes`, explicit width/height, and below-the-fold `loading="lazy"` plus `decoding="async"`. No framework, dependency, build step or database was added.
+- **Verified wording preserved.** The delivery statement remains "Free delivery to customers' states within Nigeria". The FAQ delivery answer already used this wording, so `faq.html` was not modified.
+
+**Tests:** static HTML/asset/reference validation, JavaScript syntax check, HTTP route checks and a managed-browser journey on the homepage and wholesale form (see Stage 5A report).
 
 ### Next stages
 
