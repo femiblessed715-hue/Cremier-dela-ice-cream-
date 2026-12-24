@@ -260,6 +260,8 @@ Owner correction applied. No deployment, GA4 activation, guide publication, DNS/
 
 **Changes:** removed the three draft HTML pages from the deployable branch so they cannot be served as public URLs; kept the Resources hub public and clearly stated that the guides are undergoing editorial review and the draft pages are kept outside the website; preserved all other Stage 5B files and behaviour.
 
+**Tests:** static validation passed for all 17 remaining HTML documents (structure, single H1, image alt text, local references, JSON-LD); the sitemap has 16 URLs with no draft URLs; no draft URL appears in public site files; the three removed files are absent from `appjet`; and the review branch `stage-5b-draft-guides-review` points to the pre-correction commit containing all three drafts. Managed browser checks passed for the Resources hub editorial-review text, contact-page Google Maps directions text, and HTTP 404 for all three removed draft URLs. The homepage readiness assertion timed out in two managed-check attempts on unchanged homepage code, which remained covered by the earlier Stage 5B route suite.
+
 ### Next stages
 
 - Stage 5C — Performance, accessibility and quality assurance (awaits approval)
