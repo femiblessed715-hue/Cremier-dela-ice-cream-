@@ -11,42 +11,202 @@
   /* ---------------------------------------------------------------------
    * 0. Analytics foundation (Google Analytics 4) — DISABLED BY DEFAULT
    *
-   * GA4 stays completely off until a real measurement ID is placed in
-   * GA4_MEASUREMENT_ID below (format G-XXXXXXXXXX). While it is empty, or
-   * does not match the expected pattern, no Google script is loaded and no
-   * request is sent to Google. Events describe interaction intent only and
-   * never include names, phone numbers, messages or other form values.
-   * NOTE: enabling GA4 also requires an owner-approved privacy notice
-   * (Stage 5C).
+   * GA4 stays completely off until all three conditions are met:
+   *   1. GA4_MEASUREMENT_ID contains a valid measurement ID (G-XXXXXXXXXX).
+   *   2. ANALYTICS_PRIVACY_NOTICE_APPROVED is true after the owner approves
+   *      and publishes the privacy notice and consent wording.
+   *   3. The visitor has explicitly opted in through the consent mechanism.
+   *
+   * Explicit opt-in is required. A visitor who has not accepted analytics
+   * receives no Google script, no GA cookies and no analytics requests.
+   * Withdrawal immediately stops this page's analytics, revokes Google
+   * consent, removes the loaded GA4 script and clears GA cookies. The
+   * choice is remembered in localStorage as only "granted" or "denied"
+   * (never personal data). No Google Tag Manager container is used.
    * ------------------------------------------------------------------- */
   var GA4_MEASUREMENT_ID = '';
   var GA4_ID_PATTERN = /^G-[A-Z0-9]{4,16}$/;
+  var ANALYTICS_PRIVACY_NOTICE_APPROVED = false;
+  var ANALYTICS_CONSENT_KEY = 'kofebd_analytics_consent_v1';
   var analyticsEnabled = false;
+  var analyticsScript = null;
+  var analyticsConsent = 'undecided';
+
+  var ANALYTICS_EVENTS = {
+    enquiry_cta_click: true,
+    office_directions_click: true,
+    enquiry_validation_failed: true,
+    whatsapp_intent_prepared: true
+  };
+
+  /* Only fixed categories and non-identifying values are allowed. Form
+     field values and visitor-entered enquiry details are never accepted. */
+  var ANALYTICS_PARAM_RULES = {
+    cta_type: ['whatsapp', 'phone', 'email', 'enquiry_form'],
+    cta_position: ['cta_band', 'in_page'],
+    office: ['abuja-head-office', 'enugu-regional-office'],
+    enquiry_type: ['contact_form', 'wholesale_form'],
+    invalid_fields: /^[A-Za-z_]+(,[A-Za-z_]+)*$/,
+    page_path: /^\/[A-Za-z0-9._\/-]*$/,
+    page_path: /^\/[A-Za-z0-9._\/-]*$/
+  };
+
+  function analyticsConfigured() {
+    return (
+      ANALYTICS_PRIVACY_NOTICE_APPROVED === true &&
+      !!GA4_MEASUREMENT_ID &&
+      GA4_ID_PATTERN.test(GA4_MEASUREMENT_ID)
+    );
+  }
+
+  function readConsent() {
+    if (analyticsConsent === 'granted' || analyticsConsent === 'denied') {
+      return analyticsConsent;
+    }
+    try {
+      var stored = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
+      if (stored === 'granted' || stored === 'denied') {
+        analyticsConsent = stored;
+      }
+    } catch (err) {
+      /* Storage can be unavailable; the default remains undecided. */
+    }
+    return analyticsConsent;
+  }
+
+  function storeConsent(value) {
+    analyticsConsent = value;
+    try {
+      window.localStorage.setItem(ANALYTICS_CONSENT_KEY, value);
+    } catch (err) {
+      /* The in-memory choice still applies for this page. */
+    }
+  }
+
+  function expireAnalyticsCookie(name, domain) {
+    document.cookie =
+      name +
+      '=; Max-Age=0; path=/' +
+      (domain ? '; domain=' + domain : '') +
+      '; SameSite=Lax';
+  }
+
+  function clearAnalyticsCookies() {
+    try {
+      var cookieParts = document.cookie ? document.cookie.split('; ') : [];
+      var domains = ['', window.location.hostname, '.' + window.location.hostname];
+      if (window.location.hostname !== 'www.kofebd.com') {
+        domains.push('www.kofebd.com', '.kofebd.com');
+      }
+      cookieParts.forEach(function (part) {
+        var cookieName = part.split('=')[0];
+        if (cookieName !== '_ga' && cookieName.indexOf('_ga_') !== 0) return;
+        domains.forEach(function (domain) {
+          expireAnalyticsCookie(cookieName, domain);
+        });
+      });
+    } catch (err) {
+      /* Cookie access can be restricted; revocation still disables GA. */
+    }
+  }
+
+  function revokeAnalytics() {
+    analyticsEnabled = false;
+    if (GA4_MEASUREMENT_ID) {
+      window['ga-disable-' + GA4_MEASUREMENT_ID] = true;
+    }
+    if (typeof window.gtag === 'function') {
+      try {
+        window.gtag('consent', 'update', {
+          analytics_storage: 'denied',
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied'
+        });
+      } catch (err) {
+        /* ignore */
+      }
+    }
+    if (analyticsScript && analyticsScript.parentNode) {
+      analyticsScript.parentNode.removeChild(analyticsScript);
+    }
+    analyticsScript = null;
+    window.gtag = function () {};
+    window.dataLayer = [];
+    clearAnalyticsCookies();
+  }
 
   function initAnalytics() {
-    if (!GA4_MEASUREMENT_ID || !GA4_ID_PATTERN.test(GA4_MEASUREMENT_ID)) return;
+    if (!analyticsConfigured() || readConsent() !== 'granted') return;
+    if (analyticsEnabled) return;
     try {
       window.dataLayer = window.dataLayer || [];
-      window.gtag = window.gtag || function () {
+      window.gtag = function () {
         window.dataLayer.push(arguments);
       };
+      window['ga-disable-' + GA4_MEASUREMENT_ID] = false;
+      window.gtag('consent', 'default', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
+      });
       window.gtag('js', new Date());
-      window.gtag('config', GA4_MEASUREMENT_ID);
+      window.gtag('config', GA4_MEASUREMENT_ID, {
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false
+      });
       var gtagScript = document.createElement('script');
       gtagScript.async = true;
+      gtagScript.setAttribute('data-kofebd-analytics', 'ga4');
       gtagScript.src =
         'https://www.googletagmanager.com/gtag/js?id=' +
         encodeURIComponent(GA4_MEASUREMENT_ID);
       document.head.appendChild(gtagScript);
+      analyticsScript = gtagScript;
       analyticsEnabled = true;
     } catch (err) {
       analyticsEnabled = false;
     }
   }
 
+  function sanitisePagePath() {
+    var path = window.location.pathname || '/';
+    path = path.replace(/[^A-Za-z0-9._\/-]/g, '');
+    if (!path || path.charAt(0) !== '/') path = '/' + path;
+    return path.slice(0, 120);
+  }
+
+  function sanitiseAnalyticsParams(params) {
+    if (!params || typeof params !== 'object') return {};
+    var clean = {};
+    Object.keys(params).forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(ANALYTICS_PARAM_RULES, key)) return;
+      var value = params[key];
+      if (typeof value !== 'string') return;
+      var rule = ANALYTICS_PARAM_RULES[key];
+      if (rule instanceof RegExp) {
+        if (rule.test(value)) clean[key] = value;
+      } else if (rule.indexOf(value) !== -1) {
+        clean[key] = value;
+      }
+    });
+    if (Object.prototype.hasOwnProperty.call(clean, 'page_path')) {
+      clean.page_path = sanitisePagePath();
+    }
+    return clean;
+  }
+
   function trackEvent(name, params) {
-    if (!analyticsEnabled || !name || typeof window.gtag !== 'function') return;
-    window.gtag('event', name, params || {});
+    if (
+      !analyticsEnabled ||
+      readConsent() !== 'granted' ||
+      !Object.prototype.hasOwnProperty.call(ANALYTICS_EVENTS, name) ||
+      typeof window.gtag !== 'function'
+    ) {
+      return;
+    }
+    window.gtag('event', name, sanitiseAnalyticsParams(params));
   }
 
   function ctaPosition(link) {
@@ -54,6 +214,41 @@
       ? 'cta_band'
       : 'in_page';
   }
+
+  window.KOFEBDConsent = Object.freeze({
+    getConsent: function () {
+      return readConsent();
+    },
+    analyticsConfigured: analyticsConfigured,
+    analyticsActive: function () {
+      return analyticsEnabled;
+    },
+    grant: function () {
+      if (!analyticsConfigured()) return false;
+      storeConsent('granted');
+      window['ga-disable-' + GA4_MEASUREMENT_ID] = false;
+      initAnalytics();
+      return analyticsEnabled;
+    },
+    withdraw: function () {
+      storeConsent('denied');
+      revokeAnalytics();
+      return true;
+    }
+  });
+
+  window.addEventListener('storage', function (event) {
+    if (event.key !== ANALYTICS_CONSENT_KEY) return;
+    analyticsConsent =
+      event.newValue === 'granted' || event.newValue === 'denied'
+        ? event.newValue
+        : 'undecided';
+    if (analyticsConsent === 'granted') {
+      initAnalytics();
+    } else {
+      revokeAnalytics();
+    }
+  });
 
   initAnalytics();
 
