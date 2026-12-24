@@ -271,7 +271,10 @@
           </div>
         </div>
         <div class="rounded-photo">
-          <img src="images/training.jpg" alt="KOFEBD Global Resources ice cream machine training session" width="689" height="1536">
+                    <picture>
+            <source type="image/webp" srcset="images/responsive/training-400.webp 400w, images/responsive/training-689.webp 689w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 420px">
+            <img src="images/training.jpg" srcset="images/responsive/training-400.jpg 400w, images/training.jpg 689w" sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 420px" alt="KOFEBD Global Resources ice cream machine training session" width="689" height="1536" loading="lazy" decoding="async">
+          </picture>
         </div>
       </div>
     </section>
