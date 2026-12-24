@@ -588,6 +588,16 @@
       event.target && event.target.closest ? event.target.closest('a[href]') : null;
     if (!link) return;
 
+    var office = link.getAttribute('data-office-directions');
+    if (office) {
+      trackEvent('office_directions_click', {
+        office: office,
+        cta_position: ctaPosition(link),
+        page_path: window.location.pathname
+      });
+      return;
+    }
+
     var href = link.getAttribute('href') || '';
     var ctaType = '';
 
