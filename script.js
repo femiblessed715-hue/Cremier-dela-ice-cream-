@@ -19,11 +19,33 @@
     nav.classList.toggle('open', open);
     menu.setAttribute('aria-expanded', open ? 'true' : 'false');
     menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (!open) closeGroups();
+  }
+
+  function closeGroups(except) {
+    if (!nav) return;
+    nav.querySelectorAll('.nav-group.open').forEach(function (group) {
+      if (group === except) return;
+      group.classList.remove('open');
+      var button = group.querySelector('.nav-more');
+      if (button) button.setAttribute('aria-expanded', 'false');
+    });
   }
 
   if (menu && nav) {
     menu.addEventListener('click', function () {
       setMenu(!nav.classList.contains('open'));
+    });
+
+    nav.querySelectorAll('.nav-more').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var group = button.closest('.nav-group');
+        if (!group) return;
+        var willOpen = !group.classList.contains('open');
+        closeGroups(group);
+        group.classList.toggle('open', willOpen);
+        button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
     });
 
     nav.querySelectorAll('a').forEach(function (link) {
@@ -32,8 +54,14 @@
       });
     });
 
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest || !event.target.closest('.nav-group')) {
+        closeGroups();
+      }
+    });
+
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && nav.classList.contains('open')) {
+      if (event.key === 'Escape' && (nav.classList.contains('open') || nav.querySelector('.nav-group.open'))) {
         setMenu(false);
         menu.focus();
       }
@@ -264,6 +292,201 @@
         status.textContent =
           'Your browser blocked the WhatsApp window. Tap the button below to ' +
           'open WhatsApp with your enquiry ready to send.';
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------------
+   * 5. Wholesale enquiry form -> WhatsApp
+   * Keeps customer details out of the URL and never reports a message as
+   * sent before the visitor presses send inside WhatsApp.
+   * ------------------------------------------------------------------- */
+  var wholesaleForm = document.querySelector('[data-wholesale-form]');
+
+  if (wholesaleForm) {
+    var wholesaleStatus = document.getElementById('wholesaleStatus');
+    var wholesaleFallback = document.getElementById('wholesaleFallback');
+    var wholesaleFields = [
+      { key: 'customerName', el: document.getElementById('customerName'), error: document.getElementById('customerName-error') },
+      { key: 'businessName', el: document.getElementById('businessName'), error: document.getElementById('businessName-error') },
+      { key: 'phone', el: document.getElementById('wphone'), error: document.getElementById('wphone-error') },
+      { key: 'state', el: document.getElementById('state'), error: document.getElementById('state-error') },
+      { key: 'product', el: document.getElementById('product'), error: document.getElementById('product-error') },
+      { key: 'quantity', el: document.getElementById('quantity'), error: document.getElementById('quantity-error') },
+      { key: 'notes', el: document.getElementById('notes'), error: document.getElementById('notes-error') }
+    ];
+
+    function findWholesaleField(key) {
+      for (var i = 0; i < wholesaleFields.length; i++) {
+        if (wholesaleFields[i].key === key) return wholesaleFields[i];
+      }
+      return null;
+    }
+
+    function setWholesaleError(key, message) {
+      var field = findWholesaleField(key);
+      if (!field || !field.el) return;
+
+      if (message) {
+        field.el.setAttribute('aria-invalid', 'true');
+        if (field.error) {
+          field.error.textContent = message;
+          field.error.hidden = false;
+        }
+      } else {
+        field.el.removeAttribute('aria-invalid');
+        if (field.error) {
+          field.error.textContent = '';
+          field.error.hidden = true;
+        }
+      }
+    }
+
+    function wholesaleDigits(value) {
+      return value.replace(/[^0-9]/g, '');
+    }
+
+    function validateWholesale() {
+      var invalid = [];
+      var nameValue = document.getElementById('customerName').value.trim();
+      var phoneValue = document.getElementById('wphone').value.trim();
+      var stateValue = document.getElementById('state').value;
+      var productValue = document.getElementById('product').value;
+      var quantityValue = document.getElementById('quantity').value.trim();
+      var phoneDigits = wholesaleDigits(phoneValue);
+
+      if (nameValue.length < 2) {
+        setWholesaleError('customerName', 'Please enter your name.');
+        invalid.push('customerName');
+      } else {
+        setWholesaleError('customerName', '');
+      }
+
+      if (phoneDigits.length < 10 || phoneDigits.length > 14) {
+        setWholesaleError('phone', 'Please enter a valid phone number, e.g. 0703 949 3653.');
+        invalid.push('phone');
+      } else {
+        setWholesaleError('phone', '');
+      }
+
+      if (!stateValue) {
+        setWholesaleError('state', 'Please choose the state for delivery.');
+        invalid.push('state');
+      } else {
+        setWholesaleError('state', '');
+      }
+
+      if (!productValue) {
+        setWholesaleError('product', 'Please choose a product or service.');
+        invalid.push('product');
+      } else {
+        setWholesaleError('product', '');
+      }
+
+      if (quantityValue.length < 1) {
+        setWholesaleError('quantity', 'Please enter the quantity you need.');
+        invalid.push('quantity');
+      } else {
+        setWholesaleError('quantity', '');
+      }
+
+      return invalid;
+    }
+
+    function buildWholesaleWhatsAppUrl() {
+      var business = document.getElementById('businessName').value.trim();
+      var notes = document.getElementById('notes').value.trim();
+      var productSelect = document.getElementById('product');
+      var productLabel = productSelect.options[productSelect.selectedIndex]
+        ? productSelect.options[productSelect.selectedIndex].text
+        : productSelect.value;
+      var lines = [
+        'Hello KOFEBD Global Resources,',
+        '',
+        'Wholesale enquiry',
+        'Name: ' + document.getElementById('customerName').value.trim(),
+        'Phone: ' + document.getElementById('wphone').value.trim(),
+        'Delivery state: ' + document.getElementById('state').value,
+        'Product: ' + productLabel,
+        'Quantity: ' + document.getElementById('quantity').value.trim()
+      ];
+
+      if (business) lines.push('Business: ' + business);
+      if (notes) lines.push('Notes: ' + notes);
+
+      return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
+    }
+
+    if ('URLSearchParams' in window) {
+      var query = new URLSearchParams(window.location.search);
+      var requestedProduct = query.get('product');
+      var productField = document.getElementById('product');
+      if (requestedProduct && productField) {
+        for (var p = 0; p < productField.options.length; p++) {
+          if (productField.options[p].value === requestedProduct) {
+            productField.value = requestedProduct;
+            break;
+          }
+        }
+      }
+    }
+
+    wholesaleFields.forEach(function (field) {
+      if (!field.el) return;
+      field.el.addEventListener('input', function () {
+        setWholesaleError(field.key, '');
+      });
+      field.el.addEventListener('change', function () {
+        setWholesaleError(field.key, '');
+      });
+    });
+
+    wholesaleForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      if (wholesaleStatus) {
+        wholesaleStatus.hidden = true;
+        wholesaleStatus.textContent = '';
+      }
+      if (wholesaleFallback) wholesaleFallback.hidden = true;
+
+      var invalid = validateWholesale();
+
+      if (invalid.length) {
+        if (wholesaleStatus) {
+          wholesaleStatus.textContent = 'Please correct the highlighted field(s) and try again.';
+          wholesaleStatus.hidden = false;
+        }
+        var first = findWholesaleField(invalid[0]);
+        if (first && first.el) first.el.focus();
+        return;
+      }
+
+      var url = buildWholesaleWhatsAppUrl();
+
+      if (wholesaleFallback) {
+        wholesaleFallback.href = url;
+        wholesaleFallback.hidden = false;
+      }
+
+      if (wholesaleStatus) {
+        wholesaleStatus.textContent =
+          'Opening WhatsApp in a new tab with your wholesale enquiry ready to send. ' +
+          'Nothing is sent until you press send inside WhatsApp.';
+        wholesaleStatus.hidden = false;
+      }
+
+      var opened = window.open(url, '_blank');
+      if (opened) {
+        try {
+          opened.opener = null;
+        } catch (err) {
+          /* ignore */
+        }
+      } else if (wholesaleStatus) {
+        wholesaleStatus.textContent =
+          'Your browser blocked the WhatsApp window. Tap the button below to ' +
+          'open WhatsApp with your wholesale enquiry ready to send.';
       }
     });
   }

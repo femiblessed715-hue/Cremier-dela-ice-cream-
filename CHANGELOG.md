@@ -16,6 +16,10 @@ This is the state of the repository before any upgrade work started. To roll bac
 
 The eight original photographs in `images/` were not modified, renamed or removed in any stage.
 
+**Stage 3 rollback point: commit `006a9bb264011ee99ff2f4c1158e7328a96d2e2a`** (tag `stage-2-approved`).
+
+This is the approved Stage 2 state immediately before Stage 3 work began. The worktree was clean at this commit. To roll back Stage 3 only, use `git revert` on the Stage 3 commit(s), or restore `index.html` and `styles.css` from this commit; the Stage 3 page folders (`products/`, `machines/`) and root pages (`about.html`, `training.html`, `gallery.html`, `faq.html`, `wholesale.html`, `contact.html`) can then be removed. `script.js` Stage 3 changes are limited to the navigation dropdown toggles and the separate wholesale form handler.
+
 ## Deployed-hosting notes
 
 - The upgrade keeps the existing URLs. `index.html` stays the homepage and every existing
