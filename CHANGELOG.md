@@ -53,7 +53,7 @@ What changed:
 - Corrected the website link to https://www.kofebd.com.
 - Corrected the delivery badge to "Free delivery to customers' states within Nigeria".
 
-### Stage 2 — Premium responsive corporate design (current)
+### Stage 2 — Premium responsive corporate design
 
 Files modified: `index.html`, `styles.css`, `CHANGELOG.md`.
 
@@ -81,8 +81,53 @@ Tests performed in Stage 2:
 - Managed browser checks: desktop home passed; mobile home passed; desktop `/#products` check initially failed only because the `.product-card` selector matched all three cards (strict-mode ambiguity in the test, not an app defect) and was re-run with the unique `.product-card.vanilla` selector.
 - Dependency security scan from Stage 1 still applies (`not_applicable`: zero dependency packages; no dependency files changed).
 
+### Stage 3 — Product, service and supporting pages (current)
+
+Files modified: `index.html`, `styles.css`, `script.js`, `CHANGELOG.md`.
+
+Files created (14):
+
+- `products/early-bell-ice-cream.html`
+- `products/early-bell-vanilla.html`
+- `products/early-bell-strawberry.html`
+- `products/early-bell-banana.html`
+- `products/creamier-dela-ice-cream-powder.html`
+- `machines/ice-cream-machines.html`
+- `machines/soft-serve-machines.html`
+- `machines/batch-machines.html`
+- `training.html`
+- `about.html`
+- `gallery.html`
+- `faq.html`
+- `wholesale.html`
+- `contact.html`
+
+Rollback point: Stage 2 is tagged `stage-2-approved` at commit `006a9bb264011ee99ff2f4c1158e7328a96d2e2a`. The worktree was clean at that checkpoint. To roll back Stage 3 only, revert the Stage 3 commit(s), or restore `index.html`, `styles.css` and `script.js` from that tag and remove the new page files and folders listed above.
+
+What changed:
+
+- **Clarified `script.js` scope**: the approved Stage 2 checkpoint already contained the Stage 1 slider, mobile-menu and homepage enquiry logic in `script.js`. Stage 3 additions are limited to accessible navigation dropdown toggles (click, outside-click and Escape handling) and a separate validated wholesale-form handler. The existing slider, homepage enquiry form and mobile-menu behaviour were preserved.
+- **Product pages**: Early Bell Ice Cream catalogue page plus dedicated Early Bell Vanilla, Strawberry and Banana pages and a Creamier Dela Ice Cream Powder page. Each has a unique description, breadcrumb, related-product links, wholesale enquiry CTA and direct WhatsApp link. Creamier Dela is presented as a powder distributed by KOFEBD in Nigeria for businesses producing their own soft-serve and batch ice cream. No ingredients, nutrition, packaging, shelf life, certification, price or unverified specification was invented.
+- **Machine pages**: Ice Cream Machines, Soft-Serve Machines and Batch Machines pages. Existing machine names (Table Top Soft Serve Machine, Denver Soft Serve Machine, Batch Machine, Denver Ice Cream Machine) are preserved exactly, with existing machine photographs, descriptions, enquiry CTAs and links to relevant training.
+- **Training page**: dedicated Training and Business Support page covering soft-serve machine training, batch-machine training, product handling, product costing, business support and delivery within Nigeria. No invented prices, durations, certificates or guarantees.
+- **Company and customer pages**: About KOFEBD, Product Gallery, FAQ, Wholesale Enquiries and Contact Us pages using only verified business information, both office addresses, phone, email and official website.
+- **Wholesale enquiry workflow**: separate wholesale form with customer name, optional business name, phone number, delivery state selection (all Nigerian states and FCT), product/service selection, quantity and optional notes. Client-side validation shows inline errors; successful preparation builds an encoded WhatsApp message, shows a fallback link and never claims the message was sent. Customer details are submitted with `POST` handling and are never placed in the page URL. Product/machine CTA links pass only a non-sensitive product name in the query string to preselect the relevant option.
+- **Navigation and internal links**: grouped Products, Services, Machines and About navigation menus on desktop and mobile, with accessible disclosure buttons, Escape/outside-click close and `aria-expanded` state. Homepage product, service, machine, gallery and about sections now link to their dedicated pages. Footer Explore links updated. Existing homepage anchors `#home`, `#about`, `#products`, `#services`, `#machines`, `#gallery` and `#contact` are preserved.
+- **Shared presentation and responsiveness**: `styles.css` now includes reusable inner-page hero, breadcrumb, product, machine, training, gallery, FAQ, contact and wholesale form layouts, matching the approved navy/cream/burnt-orange design system on desktop, tablet and mobile.
+
+Tests performed in Stage 3:
+
+- Static validation across all 15 HTML documents: **0** missing local links/assets, **0** duplicate IDs and **0** missing image alt attributes.
+- Shared `web` preset: 8 key routes checked at desktop 1280px and mobile 390px — passed, including page text and key element assertions.
+- Managed browser desktop interaction check (1280×800): homepage Products dropdown → Early Bell Vanilla page → wholesale CTA → empty submission shows inline validation → valid test submission shows the "Opening WhatsApp in a new tab" status and fallback link. **Passed**, with 0 console errors, 0 page errors and 0 failed network requests. One test locator was corrected because two identically labelled CTA buttons share the same selector; this was a locator ambiguity, not an application defect.
+- Managed browser mobile interaction check (390×844): Open menu → Products disclosure → Early Bell Vanilla page → wholesale CTA → form submission without manually reselecting the product (proving query-string preselection) → WhatsApp status/fallback. **Passed**, with 0 console/page/network errors.
+- Additional read-only browser checks and screenshots captured for Early Bell Vanilla (desktop), Soft-Serve Machines (desktop) and Training and Business Support (mobile): passed with no errors.
+- Visual screenshots for the wholesale page captured at desktop and mobile; input fields are masked by the browser capture tool for privacy.
+- Dependency security scan from Stage 1 remains applicable (`not_applicable`: no dependency files or packages were introduced).
+
+Broken links found: **none**. Outstanding Stage 3 issues: **none**. The site was **not deployed** and Stage 4 was **not started**, as instructed.
+
 ### Next stages
 
-- Stage 3 — Product, service and supporting pages (only where distinct content exists)
-- Stage 4 — Technical and on-page SEO (GA4 prepared, disabled until a real measurement ID is supplied)
-- Stage 5 — Performance, accessibility and quality assurance
+- Stage 4 — Technical and on-page SEO (GA4 integration prepared but disabled until a real measurement ID is supplied; awaits approval)
+- Stage 5 — Performance, accessibility and quality assurance (awaits approval)
