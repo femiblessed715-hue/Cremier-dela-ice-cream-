@@ -20,6 +20,10 @@ The eight original photographs in `images/` were not modified, renamed or remove
 
 This is the approved Stage 2 state immediately before Stage 3 work began. The worktree was clean at this commit. To roll back Stage 3 only, use `git revert` on the Stage 3 commit(s), or restore `index.html` and `styles.css` from this commit; the Stage 3 page folders (`products/`, `machines/`) and root pages (`about.html`, `training.html`, `gallery.html`, `faq.html`, `wholesale.html`, `contact.html`) can then be removed. `script.js` Stage 3 changes are limited to the navigation dropdown toggles and the separate wholesale form handler.
 
+**Stage 4 rollback point: commit `7621a5756a5ac1b89fe5c8c69f479f63fbb637cd`** (tag `stage-3-approved`).
+
+This is the approved Stage 3 state immediately before Stage 4 work began. To roll back Stage 4 only, use `git revert` on the Stage 4 commit(s), or restore all 15 HTML pages from this commit and remove `sitemap.xml`, `robots.txt` and `404.html`. `styles.css`, `script.js` and `images/` were not modified in Stage 4.
+
 ## Deployed-hosting notes
 
 - The upgrade keeps the existing URLs. `index.html` stays the homepage and every existing
@@ -27,6 +31,14 @@ This is the approved Stage 2 state immediately before Stage 3 work began. The wo
   is preserved, so indexed URLs continue to resolve without redirects.
 - If new pages are added in Stage 3 they use new, non-conflicting paths, so no 301 redirects
   are required. Any future change to an existing path will be documented here with its redirect.
+- Stage 4 canonical URLs, sitemap and robots directives all use the confirmed domain
+  `https://www.kofebd.com`. `sitemap.xml` contains exactly the 15 indexable pages and no
+  invented `lastmod` dates. `robots.txt` allows crawling and references the sitemap.
+- `404.html` is ready with root-relative asset paths and `noindex, follow`, but the live
+  hosting platform must be configured to serve it for missing paths before it can be claimed
+  as live. The site was not deployed in Stage 4, so server-level 404 behaviour is unverified.
+- GA4 remains disabled because no real measurement ID was supplied. No Google Search Console
+  verification tag was present in the pre-Stage 4 HTML; no verification or DNS records were changed.
 
 ## Stage history
 
@@ -81,7 +93,7 @@ Tests performed in Stage 2:
 - Managed browser checks: desktop home passed; mobile home passed; desktop `/#products` check initially failed only because the `.product-card` selector matched all three cards (strict-mode ambiguity in the test, not an app defect) and was re-run with the unique `.product-card.vanilla` selector.
 - Dependency security scan from Stage 1 still applies (`not_applicable`: zero dependency packages; no dependency files changed).
 
-### Stage 3 — Product, service and supporting pages (current)
+### Stage 3 — Product, service and supporting pages
 
 Files modified: `index.html`, `styles.css`, `script.js`, `CHANGELOG.md`.
 
@@ -127,7 +139,70 @@ Tests performed in Stage 3:
 
 Broken links found: **none**. Outstanding Stage 3 issues: **none**. The site was **not deployed** and Stage 4 was **not started**, as instructed.
 
+### Stage 4 — Technical SEO and search visibility (current)
+
+Rollback point: tag `stage-3-approved` at commit `7621a5756a5ac1b89fe5c8c69f479f63fbb637cd`.
+
+The site was **not deployed** and Stage 5 was **not started**.
+
+Files modified (16):
+
+- `index.html`, `about.html`, `training.html`, `gallery.html`, `faq.html`, `wholesale.html`, `contact.html`
+- `products/early-bell-ice-cream.html`, `products/early-bell-vanilla.html`, `products/early-bell-strawberry.html`, `products/early-bell-banana.html`, `products/creamier-dela-ice-cream-powder.html`
+- `machines/ice-cream-machines.html`, `machines/soft-serve-machines.html`, `machines/batch-machines.html`
+- `CHANGELOG.md`
+
+Files created (3):
+
+- `sitemap.xml`
+- `robots.txt`
+- `404.html`
+
+Not modified: `styles.css`, `script.js`, `images/` and all eight original photographs. No framework, dependency, database or build step was introduced.
+
+What changed:
+
+- **Metadata**: every page now uses `lang="en-NG"`, a unique descriptive title, a unique meta description, `robots` `index, follow`, its own canonical URL on `https://www.kofebd.com`, Open Graph tags (`og:type`, `site_name`, `locale`, `title`, `description`, `url`, `image`, `image:type`, `image:width`, `image:height`, `image:alt`), and Twitter summary metadata. Favicon and stylesheet links were preserved.
+- **Headings**: descriptive H1 headings replace vague marketing headlines on the homepage (`Ice Cream Manufacturing. Wholesale Supply in Nigeria.`), Wholesale Enquiries (`Wholesale Ice Cream and Machine Enquiries`) and the Early Bell catalogue (`Early Bell Ice Cream`). All 15 pages have one H1.
+- **Structured data**: each page emits one valid JSON-LD `@graph` containing `Organization` + `LocalBusiness` (verified name, URL, description, incorporation date, phone, email, brand, Abuja head office and Enugu regional office, Nigeria service area and contact point), `WebSite`, the appropriate page type (`WebPage`, `AboutPage`, `ContactPage`, `FAQPage` or `CollectionPage`), and `BreadcrumbList` for inner pages. `faq.html` carries all 10 visible questions and answers; the Early Bell catalogue carries an `ItemList` of four products; Gallery carries eight `ImageObject` entries. No `Product`, `Offer`, price, price currency, rating, review, aggregate rating, opening hours, geographic coordinates or machine specification was invented. The wrong domain `kofeb.com` appears nowhere.
+- **Sitemap and robots**: `sitemap.xml` is valid XML with absolute `https://www.kofebd.com` URLs for exactly 15 indexable pages (homepage `/` plus the 14 Stage 3 pages). `robots.txt` allows all crawlers and declares `Sitemap: https://www.kofebd.com/sitemap.xml`; it does not block CSS, JS, images or key pages.
+- **Internal linking and breadcrumbs**: visible breadcrumbs were corrected on About, Training, the Early Bell catalogue and Ice Cream Machines so each breadcrumb matches its schema position and URL, with parent links to the appropriate homepage section. No page is orphaned: every one of the 15 pages receives links from the other 14; all 701 local references and all seven existing homepage anchors resolve.
+- **Image SEO**: all 30 `img` tags across the site now use accurate descriptive alt text and actual `width`/`height` dimensions measured from the eight original photographs. Paths and files were unchanged; no stock image was introduced.
+- **404 page**: `404.html` uses the existing header/footer design with root-relative asset and navigation URLs, a single H1, helpful links to key pages, and `noindex, follow`; it deliberately has no canonical or JSON-LD. Actual serving of this page for missing paths depends on the hosting platform and is unverified because deployment was not permitted.
+- **Analytics**: GA4 remains disabled. No measurement ID was invented and no `gtag`, Google Tag Manager or analytics script exists in any page or `script.js`.
+
+Stage 4 validation results:
+
+- Custom static validation across all 15 pages plus `404.html`: **0 errors, 0 warnings**. Verified balanced document structure, unique titles (15/15) and descriptions (15/15), canonical/OG/Twitter consistency, valid JSON-LD parsing with all internal `@id` references resolved, schema restrictions (no forbidden product/offer/review fields), visible breadcrumbs matched to `BreadcrumbList`, H1 counts, image alt and dimension presence, all image files and local references (701), all homepage anchors preserved, all eight original photos referenced, sitemap XML and exact 15-URL set, robots syntax, 404 noindex/asset checks, and absence of GA/GSC vendor tokens.
+- Managed browser desktop workflow (1280×800): passed. Homepage heading, machine slider counter `1 / 5` → next slide (`2 / 5`, Batch Machine), empty enquiry validation message, populated enquiry form with `Early Bell Ice Cream`, WhatsApp preparation message and visible fallback link; **0 page errors, 0 console errors, 0 network failures**.
+- Managed browser mobile workflow (390×844): passed. Menu toggle opens navigation, navigates to Wholesale Enquiries, confirms the heading, validates an empty wholesale form, prepares a populated enquiry (`Test Business`, `Lagos`, `Early Bell Vanilla`, `10 cartons`) with the WhatsApp fallback visible; **0 page errors, 0 console errors, 0 network failures**.
+- One earlier browser attempt failed only because the test expected `1 / 4` while the app correctly renders `1 / 5` for its five slides; it showed zero page/console/network errors. A fresh check with the correct counter passed. This was a test expectation mismatch, not an application defect.
+
+Sitemap URL list (15):
+
+- `https://www.kofebd.com/`
+- `https://www.kofebd.com/about.html`
+- `https://www.kofebd.com/products/early-bell-ice-cream.html`
+- `https://www.kofebd.com/products/early-bell-vanilla.html`
+- `https://www.kofebd.com/products/early-bell-strawberry.html`
+- `https://www.kofebd.com/products/early-bell-banana.html`
+- `https://www.kofebd.com/products/creamier-dela-ice-cream-powder.html`
+- `https://www.kofebd.com/machines/ice-cream-machines.html`
+- `https://www.kofebd.com/machines/soft-serve-machines.html`
+- `https://www.kofebd.com/machines/batch-machines.html`
+- `https://www.kofebd.com/training.html`
+- `https://www.kofebd.com/gallery.html`
+- `https://www.kofebd.com/faq.html`
+- `https://www.kofebd.com/wholesale.html`
+- `https://www.kofebd.com/contact.html`
+
+Remaining / outstanding items:
+
+- Google Search Console verification and DNS were not modified. No new GA4 measurement ID was supplied, so analytics remains disabled.
+- The custom 404 page is in the repository but live 404 routing was not tested and requires host configuration after an approved deployment.
+- Rich-result eligibility and Google indexing/rankings are not guaranteed and were not promised; structured data uses only verified information.
+
 ### Next stages
 
-- Stage 4 — Technical and on-page SEO (GA4 integration prepared but disabled until a real measurement ID is supplied; awaits approval)
 - Stage 5 — Performance, accessibility and quality assurance (awaits approval)
+- GA4 activation — awaits a real measurement ID from the owner
