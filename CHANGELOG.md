@@ -298,8 +298,28 @@ Prevents unintended native form submissions when JavaScript is unavailable, bloc
 
 **Tests:** see Stage 5C form-protection report for Chromium results across JavaScript-disabled, script-blocked, simulated-initialization-failure, JavaScript-enabled, accessibility, privacy and desktop/mobile viewport checks.
 
+### Stage 5D-A — Accessibility and HTML semantics
+
+Owner-authorised Stage 5D-A completed. No deployment, GA4, privacy, DNS, hosting or content/business/SEO metadata changes.
+
+**Rollback point:** tag `stage-5d-a-baseline` at commit `1d34d0d2a4fe4e83cd77cb9c3bd89d61c476ce1a`. To roll back Stage 5D-A only, revert the Stage 5D-A commit(s) or restore the 17 HTML documents and `styles.css` from that commit.
+
+**Modified:** all 17 HTML documents (`index.html`, `about.html`, `contact.html`, `faq.html`, `gallery.html`, `training.html`, `wholesale.html`, `404.html`, `guides/index.html`, `products/early-bell-ice-cream.html`, `products/early-bell-vanilla.html`, `products/early-bell-strawberry.html`, `products/early-bell-banana.html`, `products/creamier-dela-ice-cream-powder.html`, `machines/ice-cream-machines.html`, `machines/soft-serve-machines.html`, `machines/batch-machines.html`), `styles.css`, `CHANGELOG.md`.
+
+**Changes:**
+
+- Added one `<a class="skip-link" href="#main-content">Skip to main content</a>` as the first element after `<body>` on every document (17/17).
+- Added `id="main-content" tabindex="-1"` to the single `<main>` element on every document (17/17), using `<main id="main-content" tabindex="-1">`, so the skip link has a focusable target.
+- Changed the three footer column headings from `<h4>` to `<h3>` in every document, removing the h2 → h4 heading-level jump; the `.footer-col h4` rule became `.footer-col h3` (`margin: 0 0 18px; line-height: inherit`) so visual styling is unchanged.
+- Added `.skip-link` styles: absolutely positioned off-screen at top-left until keyboard-focused, then `.skip-link:focus` / `:focus-visible` slides it into view with the existing accent outline; added `main#main-content` scroll margin and suppressed the focus outline on the focus target.
+- Added `aria-current="page"` to the homepage active navigation item (`Home` in `#primaryNav`) only.
+- No JavaScript (`script.js`), form markup, SEO metadata, canonical/OG/JSON-LD, business/product information, analytics/consent code, privacy or guide files were modified.
+
+**Tests:** Chromium (Playwright) verification at desktop 1280×900 and mobile 390×844 across all 17 documents: skip link hidden before focus, first Tab focuses it, `:focus-visible` + 3px outline + on-screen position confirmed, Enter moves focus to `main#main-content` with hash `#main-content`, next Tab lands inside main content; 0 console/page/network errors; no horizontal overflow; footer h3 count 3 and 0 h4; heading order no jumps. Static crawl: 0 broken internal links, assets, srcset entries or anchors (127 anchors checked); all 17 internal page URLs HTTP 200. Desktop dropdown (open/aria-expanded/submenu visible/Escape close/outside-click close) and machine slider; mobile menu toggle, dropdown, Escape close + focus return, link click close all preserved. Stage 5C no-JavaScript form-protection regression: all 21 groups passed (JS disabled, script blocked, init failure, JS enabled handoff, privacy/no GA4, desktop and mobile, no overflow, no console errors).
+
 ### Next stages
 
+- Stage 5D-B — performance/image priority improvements (awaits approval)
 - Stage 5C — performance, accessibility and quality assurance implementation (awaits approval)
 - Privacy notice — owner and legal review of the draft; publish approved notice and consent UI before any GA4 activation
 - Guide publication — the three drafts stay unpublished until the owner reviews and approves their content
