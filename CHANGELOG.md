@@ -262,8 +262,27 @@ Owner correction applied. No deployment, GA4 activation, guide publication, DNS/
 
 **Tests:** static validation passed for all 17 remaining HTML documents (structure, single H1, image alt text, local references, JSON-LD); the sitemap has 16 URLs with no draft URLs; no draft URL appears in public site files; the three removed files are absent from `appjet`; and the review branch `stage-5b-draft-guides-review` points to the pre-correction commit containing all three drafts. Managed browser checks passed for the Resources hub editorial-review text, contact-page Google Maps directions text, and HTTP 404 for all three removed draft URLs. The homepage readiness assertion timed out in two managed-check attempts on unchanged homepage code, which remained covered by the earlier Stage 5B route suite.
 
+### Stage 5C — Privacy foundation (owner review; GA4 remains disabled)
+
+Owner confirmations applied: privacy contact `kofebdglobalresource@gmail.com`; Abuja and Enugu offices are staffed and open to customers; explicit opt-in analytics consent; initial 2-month retention preference; Google Signals and advertising personalisation disabled; enquiry-intent-only conversion measurement; GA4 remains disabled. No deployment, DNS or Search Console change was made.
+
+**Rollback point:** branch `stage-5c-privacy-baseline` at commit `dd9dfd56e20513f440189004a028e9cfbd8a29a8` (also review branch `stage-5c-privacy-review`).
+
+**Modified:** `script.js`, `CHANGELOG.md`.
+
+**Changes:**
+
+- Analytics loader now requires all three conditions: valid `GA4_MEASUREMENT_ID` (still empty), `ANALYTICS_PRIVACY_NOTICE_APPROVED === true` (still false), and explicit stored opt-in. No Google Tag Manager container is used.
+- Added `window.KOFEBDConsent` (`getConsent`, `analyticsConfigured`, `analyticsActive`, `grant`, `withdraw`). Consent is stored as only `granted`/`denied` under `kofebd_analytics_consent_v1`; the default is undecided and no analytics loads.
+- Withdrawal sets `ga-disable-<ID>`, revokes Google consent signals, removes the GA4 script, clears `_ga` cookies and empties `dataLayer`; the denied preference persists and blocks future loads. Google Signals, ad storage, ad user data and ad personalization are denied/disabled.
+- Analytics events use a fixed allow-list and sanitised page path; customer-entered enquiry values are never sent. Removed `interest` and `product` values from `whatsapp_intent_prepared` events.
+- Privacy notice draft was prepared for owner review only and is not published on `appjet`; no privacy page, footer link or consent banner was added until approved wording exists.
+
+**Tests:** focused Chromium regression passed baseline disabled GA4, no-load-before-consent, grant/gated gtag with test-only ID, sanitized enquiry event, withdrawal, denied reload persistence, contact form handoff, mobile navigation, no unexpected storage/transmission and no analytics requests; `node --check script.js` passed; static checks confirm empty GA4 ID, false approval flag, no analytics tags in HTML and no privacy drafts on `appjet`.
+
 ### Next stages
 
-- Stage 5C — Performance, accessibility and quality assurance (awaits approval)
+- Stage 5C — performance, accessibility and quality assurance implementation (awaits approval)
+- Privacy notice — owner and legal review of the draft; publish approved notice and consent UI before any GA4 activation
 - Guide publication — the three drafts stay unpublished until the owner reviews and approves their content
-- GA4 activation — awaits a real measurement ID from the owner
+- GA4 activation — awaits owner-approved privacy notice, consent interface, real measurement ID and explicit approval
