@@ -569,6 +569,22 @@
           'open WhatsApp with your enquiry ready to send.';
       }
     });
+
+    /* Progressive protection: the markup starts with a disabled fieldset and a
+       visible JavaScript-required notice. They are released only now, after
+       every field handler and the submit handler above were attached. If any
+       required control is missing, or script.js fails before this point, the
+       controls stay disabled and the notice stays visible. */
+    var fieldset = form.querySelector('[data-form-fieldset]');
+    var notice = form.querySelector('[data-form-js-notice]');
+    var fieldsReady = true;
+    for (var f = 0; f < fields.length; f++) {
+      if (!fields[f].el || !fields[f].error) fieldsReady = false;
+    }
+    if (fieldsReady && status && fallback && fieldset && notice) {
+      fieldset.disabled = false;
+      notice.hidden = true;
+    }
   }
 
   /* ---------------------------------------------------------------------
@@ -772,6 +788,19 @@
           'open WhatsApp with your wholesale enquiry ready to send.';
       }
     });
+
+    /* Progressive protection: enable the wholesale controls and hide the
+       JavaScript-required notice only after all handlers above were attached. */
+    var wholesaleFieldset = wholesaleForm.querySelector('[data-form-fieldset]');
+    var wholesaleNotice = wholesaleForm.querySelector('[data-form-js-notice]');
+    var wholesaleFieldsReady = true;
+    for (var wf = 0; wf < wholesaleFields.length; wf++) {
+      if (!wholesaleFields[wf].el || !wholesaleFields[wf].error) wholesaleFieldsReady = false;
+    }
+    if (wholesaleFieldsReady && wholesaleStatus && wholesaleFallback && wholesaleFieldset && wholesaleNotice) {
+      wholesaleFieldset.disabled = false;
+      wholesaleNotice.hidden = true;
+    }
   }
 
   /* ---------------------------------------------------------------------
