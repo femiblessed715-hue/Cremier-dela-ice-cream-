@@ -287,6 +287,9 @@ section[id] {
 .header-wa {
   display: none;
 }
+
+.menu-toggle {
+  display: none;
   width: 46px;
   height: 46px;
   border: 1px solid var(--line);
