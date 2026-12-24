@@ -317,9 +317,31 @@ Owner-authorised Stage 5D-A completed. No deployment, GA4, privacy, DNS, hosting
 
 **Tests:** Chromium (Playwright) verification at desktop 1280×900 and mobile 390×844 across all 17 documents: skip link hidden before focus, first Tab focuses it, `:focus-visible` + 3px outline + on-screen position confirmed, Enter moves focus to `main#main-content` with hash `#main-content`, next Tab lands inside main content; 0 console/page/network errors; no horizontal overflow; footer h3 count 3 and 0 h4; heading order no jumps. Static crawl: 0 broken internal links, assets, srcset entries or anchors (127 anchors checked); all 17 internal page URLs HTTP 200. Desktop dropdown (open/aria-expanded/submenu visible/Escape close/outside-click close) and machine slider; mobile menu toggle, dropdown, Escape close + focus return, link click close all preserved. Stage 5C no-JavaScript form-protection regression: all 21 groups passed (JS disabled, script blocked, init failure, JS enabled handoff, privacy/no GA4, desktop and mobile, no overflow, no console errors).
 
+### Stage 5D-B — Image loading and performance priorities
+
+Owner-authorised Stage 5D-B completed. No deployment, GA4, privacy, DNS, hosting, content, business or SEO metadata changes.
+
+**Rollback point:** tag `stage-5d-b-baseline` at commit `bc8d8bfdd85bbff3d210db0d326bb0fceaef8ce7`. To roll back Stage 5D-B only, revert the Stage 5D-B commit(s) or restore the six HTML documents below from that commit.
+
+**Modified:** `about.html`, `gallery.html`, `training.html`, `machines/ice-cream-machines.html`, `machines/soft-serve-machines.html`, `machines/batch-machines.html`, `CHANGELOG.md`. No CSS, JavaScript, image binaries, image paths, responsive variants, metadata or other pages were changed.
+
+**Changes:**
+
+- `about.html`: primary `images/abuja-office.jpg` set to `loading="eager"` and `fetchpriority="high"`.
+- `gallery.html`: first photo `images/reception.jpg` set to `loading="eager"` and `fetchpriority="high"`. The remaining seven gallery photos (including responsive variants) stayed lazy.
+- `training.html`: `images/training.jpg` set to `loading="eager"` and `fetchpriority="high"`.
+- `machines/ice-cream-machines.html`: first two machine photographs set to `loading="eager"` with `fetchpriority="high"` on the primary `../images/soft-serve-machine.jpg`; the later batch-machine photo stayed lazy.
+- `machines/soft-serve-machines.html`: the two above-fold machine photographs set to `loading="eager"` with `fetchpriority="high"` on the primary `../images/soft-serve-machine.jpg`; the training photograph stayed lazy.
+- `machines/batch-machines.html`: the two above-fold machine photographs set to `loading="eager"` with `fetchpriority="high"` on the primary `../images/batch-machine.jpg`; the later batch-machine photo stayed lazy.
+- The homepage hero already had eager loading, `fetchpriority="high"` and its preload; it was not modified. Across all pages, `fetchpriority="high"` appears only on the six measured primary/LCP images (one per image-led page, plus the existing homepage hero).
+- All 17 documents already had `alt`, `width`, `height`, `decoding` and valid responsive `srcset` descriptors; no dimension, path, file-quality or compression changes were needed or made. Below-the-fold images remain lazy everywhere.
+
+**Tests:** Chromium (Playwright) at desktop 1280×900 and mobile 390×844 across the seven pages with content images (baseline clean archive of `stage-5d-b-baseline` vs post-change workspace): 31/31 `<img>` tags match browser DOM, all have `alt`, `width` and `height`, no external image origin, all laid-out images complete with `naturalWidth > 0`; above-fold image/viewport instances eager (10), below-fold instances lazy (17); `fetchpriority="high"` only on the six measured primary images; 0 console/page/network errors; CLS 0; initial and final image bytes/requests unchanged. Lab LCP readings are from a single unthrottled local Chromium run and varied run-to-run, so they are indicative only, not Lighthouse or field Core Web Vitals. Full Stage 5D-A regression: all 17 pages desktop/mobile, 127 anchors, navigation, slider, links, skip links and 0 errors passed; all 21 Stage 5C form-protection groups passed.
+
+**Limitations:** No production Lighthouse/CrUX field data was collected because the site was not deployed. Image binaries, formats and bytes are unchanged by design; the optimisation is limited to loading priority, eager/lazy placement and preserved dimensions.
+
 ### Next stages
 
-- Stage 5D-B — performance/image priority improvements (awaits approval)
 - Stage 5C — performance, accessibility and quality assurance implementation (awaits approval)
 - Privacy notice — owner and legal review of the draft; publish approved notice and consent UI before any GA4 activation
 - Guide publication — the three drafts stay unpublished until the owner reviews and approves their content
