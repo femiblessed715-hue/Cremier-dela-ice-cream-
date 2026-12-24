@@ -280,6 +280,24 @@ Owner confirmations applied: privacy contact `kofebdglobalresource@gmail.com`; A
 
 **Tests:** focused Chromium regression passed baseline disabled GA4, no-load-before-consent, grant/gated gtag with test-only ID, sanitized enquiry event, withdrawal, denied reload persistence, contact form handoff, mobile navigation, no unexpected storage/transmission and no analytics requests; `node --check script.js` passed; static checks confirm empty GA4 ID, false approval flag, no analytics tags in HTML and no privacy drafts on `appjet`.
 
+#### Stage 5C — No-JavaScript form-submission protection (awaiting owner review)
+
+Prevents unintended native form submissions when JavaScript is unavailable, blocked or fails to initialize. No deployment, GA4 activation, privacy notice publication, DNS, Search Console or storage change.
+
+**Rollback point:** tag `stage-5c-form-protection-baseline` at commit `aad591b40daa8ba96c9734b3967171009c1bcabc`.
+
+**Modified:** `index.html`, `contact.html`, `wholesale.html`, `script.js`, `styles.css`, `CHANGELOG.md`.
+
+**Changes:**
+
+- The three enquiry forms (`#enquiryForm` on `index.html` and `contact.html`, `#wholesaleForm` on `wholesale.html`) now wrap their fields in a `<fieldset class="form-fieldset" data-form-fieldset disabled>` that is disabled by default, so the native POST can never be triggered without JavaScript. The existing `method="post"`, actions, field names, IDs, labels, autocomplete values, validation rules, option values, error messages, accessibility attributes and native submit buttons are unchanged.
+- A JavaScript-required notice (`data-form-js-notice`) is rendered before the disabled fieldset. It states that the form is unavailable and nothing has been submitted, and provides working direct WhatsApp (`https://wa.me/2347039493653`), telephone (`tel:+2347039493653`) and email (`mailto:kofebdglobalresource@gmail.com`) links.
+- `script.js` enables each fieldset and hides its notice only after every field handler and the submit handler have been attached and the required controls are present. If `script.js` fails to load, throws, or required controls are missing, the controls stay disabled and the notice stays visible. `event.preventDefault()` remains the first action in both submit handlers, and the WhatsApp handoff plus popup-blocked fallback are unchanged. Nothing is reported as sent before the visitor presses send inside WhatsApp.
+- The earlier `<noscript>` paragraphs were removed because the always-present notice now covers both JavaScript-disabled and script-failure states without duplicating the message.
+- Styles added for the notice, its contact link row, the fieldset layout reset and the visually hidden fieldset legend.
+
+**Tests:** see Stage 5C form-protection report for Chromium results across JavaScript-disabled, script-blocked, simulated-initialization-failure, JavaScript-enabled, accessibility, privacy and desktop/mobile viewport checks.
+
 ### Next stages
 
 - Stage 5C — performance, accessibility and quality assurance implementation (awaits approval)
