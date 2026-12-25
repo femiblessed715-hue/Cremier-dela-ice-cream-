@@ -361,8 +361,35 @@ Stage 5D-C completed. No deployment, GA4 activation, privacy/legal, form-protect
 
 **Limitations:** Local static and Chromium verification only; no deployment was performed, so live hosting behavior, Search Console state and production Lighthouse/CrUX field data were not measured. Lab results do not promise search rankings or traffic.
 
+### Stage 5D-D — Final documentation and hosting readiness assessment
+
+Stage 5D-D completed as a documentation and hosting-readiness stage only. No production deployment, DNS change, hosting-account change, GA4 activation, privacy/legal work, new page, business claim, dependency, framework, customer-form change or WhatsApp workflow change was made.
+
+**Rollback point:** branch `stage-5d-d-baseline` at commit `8eaaa95d32771f878a4e8e7127098bec9927c4d2` (the Stage 5D-C accepted `appjet` HEAD).
+
+**Changed:** removed outdated `README.txt`; created `README.md` and `DEPLOYMENT.md`; updated `CHANGELOG.md`. No HTML, CSS, JavaScript, image, sitemap, robots, form, metadata or business-content files changed.
+
+**Changes:**
+
+- Replaced the outdated four-file `README.txt` with `README.md` covering the plain HTML5/CSS/vanilla-JavaScript architecture, full directory and 17-document structure, existing website features, progressive-enhancement form protections and data flow, local preview (`python3 -m http.server 8000`), local QA expectations, platform-neutral hosting requirements, verified hosting note, deployment prerequisites, rollback guidance and Stage 5D-D status.
+- Added `DEPLOYMENT.md` with the hosting-platform evidence, a production-versus-repository comparison, custom 404 readiness, runtime and cache requirements, deployment prerequisites, a proposed deployment sequence (not executed), post-deployment verification, rollback references and unresolved deployment prerequisites.
+- Hosting evidence: `https://www.kofebd.com/` responses report `server: Vercel`, Vercel cache headers and `x-vercel-id`; DNS resolves to Vercel address space/`vercel-dns.com`; a missing production path returns Vercel's default `404` (`text/plain`, `x-vercel-error: NOT_FOUND`). Confidence that production is served by Vercel is high.
+- Production versus repository: production served the older pre-upgrade single-page site (20,049-byte response, `last-modified` 21 Dec 2026, no `script.js` or JSON-LD and only legacy homepage anchors), while the approved `appjet` repository contains the upgraded 17-document site. Production does not match the approved repository state and was not changed.
+- 404 readiness: `404.html` at the repository root is a complete custom not-found document with base-path-safe root-relative assets and links. Vercel's official documentation (`https://vercel.com/docs/routing/custom-404-pages`) confirms that a root `404.html` is served automatically with HTTP 404 for unmatched paths; therefore no `vercel.json` or other hosting configuration was needed or added. The actual Vercel project-to-repository connection and production branch remain owner prerequisites to confirm.
+
+**Tests:** `run_tests` passed:
+
+- `node --check script.js` passed.
+- `STATIC_OK`: 17 HTML documents, 1,064 local links/assets, 15 sitemap URLs, 16 JSON-LD pages; Open Graph, Twitter, theme-colour, canonical, robots, breadcrumb, FAQ, homepage `aria-current` and GA4-disabled checks passed; `404.html` validated.
+- `DOCS_OK`: README/DEPLOYMENT claims and local Markdown links validated; only README.txt → README.md + DEPLOYMENT.md changed; no site code, config or dependency changes.
+- Stage 5C form-protection suite: **all 21 groups passed** (JavaScript disabled, `script.js` blocked, initialization failure, mobile no-JS, JavaScript-enabled form validation/WhatsApp handoff, privacy, navigation/slider/images/footer/year and overflow checks) across homepage, contact and wholesale forms.
+- Chromium desktop 1280×900 and mobile 390×844: all 17 routes passed with zero console/page/network errors, zero analytics requests or scripts, zero POST requests, no browser storage keys and no horizontal overflow; mobile menu and breadcrumb resolution verified.
+
+**Limitations:** No deployment or external production-hosting configuration change was performed. The exact Vercel project owner, production branch mapping and build/output settings must be confirmed in the owner's Vercel account before any deployment. Local lab checks are not production Lighthouse/Core Web Vitals field data.
+
 ### Next stages
 
+- Deployment approval — owner review of `DEPLOYMENT.md`, confirmation of Vercel project/branch settings and explicit deployment approval (no deployment has been executed)
 - Stage 5C — performance, accessibility and quality assurance implementation (awaits approval)
 - Privacy notice — owner and legal review of the draft; publish approved notice and consent UI before any GA4 activation
 - Guide publication — the three drafts stay unpublished until the owner reviews and approves their content
